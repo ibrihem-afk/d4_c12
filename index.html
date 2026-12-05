@@ -362,28 +362,13 @@
       transform: skewX(-14deg) translateX(4px);
     }
 
-    /* بطاقة الوقت والقمر على يمين HUD مثل P3R */
+    /* بطاقة الوقت على يمين HUD مثل P3R */
     .p3r-status-hud {
-      display: flex;
-      align-items: center;
-      gap: 16px;
       background: rgba(2, 12, 36, 0.85);
       border: 2px solid rgba(92, 225, 255, 0.55);
-      padding: 12px 20px;
+      padding: 12px 22px;
       transform: skewX(-12deg);
       box-shadow: 8px 8px 0 var(--blue);
-    }
-
-    .moon-orb {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #7ce8ff 55%, #1b8cff 100%);
-      box-shadow: 0 0 18px rgba(92, 225, 255, 0.85);
-      flex-shrink: 0;
-    }
-
-    .hud-meta {
       text-align: right;
     }
 
@@ -396,21 +381,14 @@
       font-weight: 900;
       font-style: italic;
       letter-spacing: 1.5px;
-      margin-bottom: 4px;
-    }
-
-    .hud-moon-label {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--cyan);
-      letter-spacing: 1.5px;
+      margin-bottom: 6px;
     }
 
     .hud-live-time {
-      font-size: 0.85rem;
+      font-size: 1.05rem;
       font-weight: 900;
-      color: var(--white);
-      margin-top: 2px;
+      color: var(--cyan);
+      letter-spacing: 1.5px;
     }
 
     /* =========================================================
@@ -930,12 +908,8 @@
       </div>
 
       <div class="p3r-status-hud">
-        <div class="moon-orb" aria-hidden="true"></div>
-        <div class="hud-meta">
-          <div class="hud-period" id="hudPeriod">AFTER SCHOOL</div>
-          <div class="hud-moon-label" id="hudMoon">NEXT FULL MOON // READY</div>
-          <div class="hud-live-time" id="hudClock">--:--:--</div>
-        </div>
+        <div class="hud-period" id="hudPeriod">MORNING</div>
+        <div class="hud-live-time" id="hudClock">--:--:--</div>
       </div>
     </header>
 
@@ -959,7 +933,7 @@
     <!-- مساحة العمل: ملخص اليوم + قائمة المهام -->
     <section class="p3r-workspace">
       <aside class="day-summary-card">
-        <div class="summary-label">SELECTED OPERATION DATE</div>
+        <div class="summary-label">SELECTED DATE</div>
         <div class="summary-date" id="selectedDateDisplay">12/05 SAT</div>
 
         <div class="summary-label">DAILY COMPLETION</div>
@@ -968,8 +942,8 @@
         </div>
         <div class="progress-text" id="progressText">0% COMPLETE (0 / 0)</div>
 
-        <div class="p3r-tip" id="p3rTip">
-          Select any day on the P3R calendar bar above to view or schedule tasks for that specific date.
+        <div class="p3r-tip">
+          Select any day on the calendar bar above to view or schedule tasks for that specific date.
         </div>
       </aside>
 
@@ -1017,25 +991,14 @@
     const tEl = document.getElementById("t");
     const hudClockEl = document.getElementById("hudClock");
     const hudPeriodEl = document.getElementById("hudPeriod");
-    const hudMoonEl = document.getElementById("hudMoon");
 
     function getP3RTimePeriod(hour) {
-      if (hour >= 0 && hour < 5) return "DARK HOUR";
       if (hour >= 5 && hour < 8) return "EARLY MORNING";
       if (hour >= 8 && hour < 13) return "MORNING";
       if (hour >= 13 && hour < 16) return "AFTERNOON";
       if (hour >= 16 && hour < 19) return "AFTER SCHOOL";
       if (hour >= 19 && hour < 22) return "EVENING";
       return "LATE NIGHT";
-    }
-
-    function getMoonPhaseLabel(dateObj) {
-      const day = dateObj.getDate();
-      if (day === 15) return "FULL MOON // OPERATION";
-      if (day === 1 || day === 30) return "NEW MOON // SHADOW";
-      if (day === 7 || day === 22) return "HALF MOON // PHASE";
-      const daysToFull = day < 15 ? 15 - day : 30 - day + 15;
-      return `${daysToFull} DAYS TO FULL MOON`;
     }
 
     const tick = () => {
@@ -1082,7 +1045,7 @@
     today.setHours(0, 0, 0, 0);
 
     let selectedDate = new Date(today);
-    let weekOffset = 0; // 0 = الأسبوع الحالي يبدأ من قبل اليوم بيومين مثل شريط P3R
+    let weekOffset = 0;
     let currentFilter = "all";
     let todosByDate = loadAllTodos();
 
@@ -1143,13 +1106,12 @@
 
     logoutBtn.addEventListener("click", exitP3RPage);
 
-    // رسم شريط التقويم بنمط P3R (7 أيام متتابعة قابلة للتنقل والاختيار)
+    // رسم شريط التقويم بنمط P3R
     function renderCalendar() {
       const p = v => String(v).padStart(2, "0");
       calMonthNum.textContent = p(selectedDate.getMonth() + 1);
       calMonthName.textContent = `${MONTHS_LONG[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
       selectedDateDisplay.textContent = `${p(selectedDate.getMonth() + 1)}/${p(selectedDate.getDate())} ${DAYS_SHORT[selectedDate.getDay()]}`;
-      hudMoonEl.textContent = getMoonPhaseLabel(selectedDate);
 
       calStrip.innerHTML = "";
 
