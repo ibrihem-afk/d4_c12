@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>d4_c12</title>
+  <title>d4_c12 — Daily Focus</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,800;1,900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&display=swap');
 
     :root {
       --deep: #020c24;
@@ -17,14 +17,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      overflow-x: hidden;
       background: #040711;
       font-family: 'Montserrat', sans-serif;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       color: var(--white);
+      padding: 24px;
+    }
+
+    body.todo-active {
+      justify-content: center;
     }
 
     .bg-img {
@@ -37,6 +42,12 @@
       filter: url(#ripple);
       animation: floatBg 10s ease-in-out infinite alternate;
       pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    body.todo-active .bg-img {
+      opacity: 0.25;
+      object-position: center;
     }
 
     @keyframes floatBg {
@@ -52,6 +63,12 @@
       height: 100vh;
       background: var(--deep);
       z-index: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    body.todo-active .right-panel {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .clock {
@@ -87,7 +104,7 @@
       margin-right: 16vw;
     }
 
-    .header { margin-bottom: 26px; transform: skewX(-12deg); }
+    .header { margin-bottom: 24px; transform: skewX(-12deg); }
     .header h1 { font-size: 2.9rem; font-weight: 900; font-style: italic; line-height: 0.95; }
     .header span {
       display: inline-block;
@@ -100,7 +117,7 @@
       letter-spacing: 2.5px;
     }
 
-    .field { margin-bottom: 18px; transform: skewX(-14deg); transition: transform 0.2s; }
+    .field { margin-bottom: 16px; transform: skewX(-14deg); transition: transform 0.2s; }
     .field:focus-within { transform: skewX(-14deg) translateX(12px); }
 
     label {
@@ -113,14 +130,16 @@
       letter-spacing: 2px;
     }
 
-    input {
+    input[type="text"],
+    input[type="password"],
+    input.todo-input {
       width: 100%;
-      padding: 15px 22px;
+      padding: 14px 20px;
       background: rgba(255, 255, 255, 0.06);
       border: 2px solid rgba(92, 225, 255, 0.5);
       border-left: 8px solid var(--cyan);
       color: var(--white);
-      font: italic 800 1.05rem 'Montserrat', sans-serif;
+      font: italic 800 1rem 'Montserrat', sans-serif;
       outline: none;
       transition: 0.2s;
     }
@@ -135,33 +154,268 @@
     }
     input:focus::placeholder { color: rgba(2, 12, 36, 0.45); }
 
-    button {
+    .btn-primary {
       width: 100%;
-      margin-top: 24px;
-      padding: 16px 26px;
+      margin-top: 16px;
+      padding: 15px 24px;
       background: var(--white);
       color: var(--deep);
       border: none;
-      font: italic 900 1.2rem 'Montserrat', sans-serif;
+      font: italic 900 1.15rem 'Montserrat', sans-serif;
       letter-spacing: 2px;
       cursor: pointer;
       transform: skewX(-14deg);
       box-shadow: 10px 10px 0 var(--blue);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       transition: 0.2s;
     }
 
-    button:hover {
+    .btn-primary:hover {
       background: var(--cyan);
-      transform: skewX(-14deg) translateX(12px);
+      transform: skewX(-14deg) translateX(10px);
       box-shadow: 12px 12px 0 var(--white);
     }
 
+    .divider {
+      margin: 18px 0 14px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.55);
+      transform: skewX(-14deg);
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 13px 20px;
+      background: rgba(2, 12, 36, 0.9);
+      color: var(--white);
+      border: 2px solid rgba(92, 225, 255, 0.65);
+      font: 800 0.95rem 'Montserrat', sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transform: skewX(-14deg);
+      box-shadow: 8px 8px 0 rgba(27, 140, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s;
+    }
+
+    .btn-google:hover {
+      background: var(--white);
+      color: var(--deep);
+      border-color: var(--white);
+      transform: skewX(-14deg) translateX(8px);
+      box-shadow: 10px 10px 0 var(--cyan);
+    }
+
+    /* لوحة المهام اليومية */
+    .todo-panel {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 560px;
+      max-width: 94vw;
+      background: rgba(2, 12, 36, 0.9);
+      border: 2px solid rgba(92, 225, 255, 0.45);
+      box-shadow: 14px 14px 0 rgba(27, 140, 255, 0.35);
+      padding: 28px;
+      backdrop-filter: blur(8px);
+    }
+
+    body.todo-active .todo-panel {
+      display: block;
+    }
+
+    body.todo-active .login-box {
+      display: none;
+    }
+
+    .todo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(92, 225, 255, 0.25);
+      padding-bottom: 16px;
+    }
+
+    .todo-top h2 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--cyan);
+    }
+
+    .user-badge {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 4px;
+    }
+
+    .btn-logout {
+      padding: 8px 14px;
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      font: 800 0.75rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: var(--cyan);
+      color: var(--deep);
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .todo-form input.todo-input {
+      flex: 1;
+      padding: 12px 16px;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-add {
+      padding: 0 20px;
+      background: var(--cyan);
+      color: var(--deep);
+      border: none;
+      font: 900 0.9rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--white);
+    }
+
+    .todo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+      border: 1px solid rgba(92, 225, 255, 0.3);
+      font: 700 0.78rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--blue);
+      border-color: var(--cyan);
+      color: var(--white);
+    }
+
+    .counter {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 4px solid var(--cyan);
+    }
+
+    .todo-item.completed {
+      opacity: 0.6;
+      border-left-color: #4ade80;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .todo-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #ff6b81;
+      border: 1px solid rgba(255, 107, 129, 0.45);
+      padding: 4px 10px;
+      font: 700 0.75rem 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: #ff6b81;
+      color: var(--deep);
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 24px 10px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.85rem;
+    }
+
     @media (max-width: 768px) {
-      body { justify-content: center; }
+      body { justify-content: center; padding-top: 90px; }
       .right-panel { width: 100vw; min-width: 0; opacity: 0.9; }
       .login-box { margin-right: 0; }
+      .clock { top: 16px; right: 20px; }
+      .date { font-size: 1.4rem; }
     }
   </style>
 </head>
@@ -184,13 +438,14 @@
     <div class="time" id="t">--:--:--</div>
   </div>
 
-  <div class="login-box">
+  <!-- شاشة البداية وتسجيل الدخول -->
+  <div class="login-box" id="loginBox">
     <div class="header">
       <h1>d4_c12</h1>
       <span>THE O W N E R</span>
     </div>
 
-    <form onsubmit="event.preventDefault(); alert('Welcome back.');">
+    <form id="loginForm">
       <div class="field">
         <label for="u">Email</label>
         <input type="text" id="u" placeholder="Email required" required />
@@ -199,19 +454,226 @@
         <label for="p">PASSCODE</label>
         <input type="password" id="p" placeholder="••••••••" required />
       </div>
-      <button type="submit"><span>CONFIRM</span><span>&#9654;</span></button>
+      <button type="submit" class="btn-primary">
+        <span>CONFIRM</span>
+        <span>&#9654;</span>
+      </button>
     </form>
+
+    <div class="divider">OR CONTINUE WITH</div>
+
+    <button type="button" class="btn-google" id="googleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+        <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+        <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+        <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+      </svg>
+      <span>Sign in with Google</span>
+    </button>
   </div>
 
+  <!-- لوحة المهام اليومية -->
+  <section class="todo-panel" id="todoPanel" aria-label="Daily Focus">
+    <div class="todo-top">
+      <div>
+        <h2>DAILY FOCUS</h2>
+        <div class="user-badge" id="userBadge">Signed in</div>
+      </div>
+      <button type="button" class="btn-logout" id="logoutBtn">LOG OUT</button>
+    </div>
+
+    <form class="todo-form" id="todoForm">
+      <input
+        type="text"
+        class="todo-input"
+        id="todoInput"
+        placeholder="Add a focus task for today..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-add">ADD</button>
+    </form>
+
+    <div class="todo-toolbar">
+      <div class="filters">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="active">Active</button>
+        <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <div class="counter" id="remainingCount">0 tasks left</div>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+  </section>
+
   <script>
+    // الساعة والتاريخ
     const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const dEl = document.getElementById("d");
+    const tEl = document.getElementById("t");
+
     const tick = () => {
-      const n = new Date(), p = v => String(v).padStart(2, "0");
-      d.innerHTML = `${p(n.getMonth() + 1)}/${p(n.getDate())} <span>${days[n.getDay()]}</span>`;
-      t.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      const n = new Date();
+      const p = v => String(v).padStart(2, "0");
+      dEl.innerHTML = `${p(n.getMonth() + 1)}/${p(n.getDate())} <span>${days[n.getDay()]}</span>`;
+      tEl.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
     };
     tick();
     setInterval(tick, 1000);
+
+    // حالة الجلسة والمهام (localStorage)
+    const SESSION_KEY = "d4_c12_session_user";
+    const TODOS_KEY = "d4_c12_daily_todos";
+
+    const loginForm = document.getElementById("loginForm");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userBadge = document.getElementById("userBadge");
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const remainingCount = document.getElementById("remainingCount");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    let currentFilter = "all";
+    let todos = loadTodos();
+
+    function loadTodos() {
+      try {
+        return JSON.parse(localStorage.getItem(TODOS_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTodos() {
+      localStorage.setItem(TODOS_KEY, JSON.stringify(todos));
+    }
+
+    function enterDashboard(username, provider) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ username, provider }));
+      userBadge.textContent = `${username} (${provider})`;
+      document.body.classList.add("todo-active");
+      renderTodos();
+      todoInput.focus();
+    }
+
+    function exitDashboard() {
+      localStorage.removeItem(SESSION_KEY);
+      document.body.classList.remove("todo-active");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const emailVal = document.getElementById("u").value.trim();
+      if (!emailVal) return;
+      enterDashboard(emailVal, "Email");
+    });
+
+    googleLoginBtn.addEventListener("click", () => {
+      // محاكاة تسجيل الدخول عبر Google وإدخال اسم/بريد افتراضي قابل للتعديل
+      const googleAccount = prompt("Enter Google account email (or leave default):", "owner.focus@gmail.com");
+      if (googleAccount === null) return;
+      const cleanName = googleAccount.trim() || "owner.focus@gmail.com";
+      enterDashboard(cleanName, "Google");
+    });
+
+    logoutBtn.addEventListener("click", exitDashboard);
+
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+
+      todos.unshift({
+        id: Date.now(),
+        text,
+        completed: false
+      });
+
+      saveTodos();
+      todoInput.value = "";
+      renderTodos();
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTodos();
+      });
+    });
+
+    function toggleTodo(id) {
+      todos = todos.map(item =>
+        item.id === id ? { ...item, completed: !item.completed } : item
+      );
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(item => item.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const filtered = todos.filter(item => {
+        if (currentFilter === "active") return !item.completed;
+        if (currentFilter === "completed") return item.completed;
+        return true;
+      });
+
+      todoList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        todoList.innerHTML = `<li class="empty-msg">No tasks in this view.</li>`;
+      } else {
+        filtered.forEach(item => {
+          const li = document.createElement("li");
+          li.className = `todo-item ${item.completed ? "completed" : ""}`;
+
+          const left = document.createElement("label");
+          left.className = "todo-left";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.completed;
+          checkbox.addEventListener("change", () => toggleTodo(item.id));
+
+          const span = document.createElement("span");
+          span.className = "todo-text";
+          span.textContent = item.text;
+
+          left.appendChild(checkbox);
+          left.appendChild(span);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deleteTodo(item.id));
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          todoList.appendChild(li);
+        });
+      }
+
+      const activeCount = todos.filter(t => !t.completed).length;
+      remainingCount.textContent = `${activeCount} ${activeCount === 1 ? "task" : "tasks"} left`;
+    }
+
+    // استعادة الجلسة إذا كان مسجلاً مسبقاً
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (savedSession && savedSession.username) {
+        enterDashboard(savedSession.username, savedSession.provider || "Session");
+      }
+    } catch {}
   </script>
 
 </body>
